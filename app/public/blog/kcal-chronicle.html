@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kcal 연대기</title>
+<meta name="description" content="Pouch, ctxmeter를 거쳐 kcal 0.1.0을 내기까지">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8fb;--card:#fff;--ink:#3b2f4a;--muted:#7a6b8a;--line:#f0dff0;--pink:#ff8fc7;--pink-soft:#ffe4f2;--purple-soft:#efe8ff;--sky-soft:#e3f6ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1f1a2b;--card:#2a2338;--ink:#f6eefe;--muted:#bcaed0;--line:#3a3150;--pink-soft:#4a2a40;--purple-soft:#362c55;--sky-soft:#213a4a}}
+:root[data-theme="dark"]{--bg:#1f1a2b;--card:#2a2338;--ink:#f6eefe;--muted:#bcaed0;--line:#3a3150;--pink-soft:#4a2a40;--purple-soft:#362c55;--sky-soft:#213a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.85 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all;
+  background-image:radial-gradient(circle at 10% 0%,var(--pink-soft) 0,transparent 40%),radial-gradient(circle at 95% 20%,var(--purple-soft) 0,transparent 35%);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 80px}
+h1,h2{font-family:"Jua",sans-serif;font-weight:400;line-height:1.35}
+header{padding:56px 0 24px;text-align:center}
+header .tag{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 16px;font-size:.9rem;color:var(--muted)}
+header h1{font-size:clamp(2rem,6vw,3rem);margin:18px 0 8px}
+header .sub{color:var(--muted)}
+h2{font-size:1.7rem;margin:56px 0 12px}
+p{margin:0 0 16px}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:3px}
+strong{background:linear-gradient(transparent 60%,var(--pink-soft) 60%)}
+ul{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 24px 18px 44px;margin:18px 0}
+blockquote{margin:22px 0;padding:16px 22px;background:var(--sky-soft);border-radius:20px;font-family:"Jua",sans-serif;font-size:1.15rem}
+footer{text-align:center;color:var(--muted);font-size:.9rem;margin-top:64px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">2026.11.15 · kcal 0.1.0 · 연대기</span>
+  <h1>kcal 연대기</h1>
+  <div class="sub">원래 이렇게까지 할 생각은 없었다</div>
+</header>
+<main>
+<p><a href="https://github.com/HaeDalWang/kcal">kcal</a>은 Claude Code, Codex, Kiro가 입력하기도 전에 뭘 싣고 있는지, 한도는 얼마나 남았는지 보여 주는 macOS 메뉴바 앱이다.<br>오늘 0.1.0을 냈다. 근데 이 얘기는 무려 <a href="https://github.com/HaeDalWang/Pouch">Pouch</a>까지 거슬러 올라가야 한다. 올해 6월이다.</p>
+<h2>Pouch (2026년 6~8월) — 골든셋을 주고 싶었다</h2>
+<p>그때는 다들 에이전트를 그냥 챗봇처럼 쓰던 시절이었다. 스킬, MCP, hook 같은 건 아직 다들 적응 못 하고 있었다.<br>나는 이것저것 막 붙여 가며 썼다. 효과를 숫자로 뽑아 본 건 아니다. eval 같은 건 안 했다. 그래도 체감이 됐다.</p>
+<p>그래서 다들 자기 습관이나 용도에 맞는 설정을 가져갔으면 했다. 처음에 뭘 해야 할지 모르는 사람한테 AWS 런치 템플릿 같은 거, 일종의 골든셋을 주고 싶었다.</p>
+<p>결국 실패했다. 개발을 너무 천천히 한 것도 있지만, 진짜 이유는 따로 있었다. 내가 이걸 <strong>어떻게</strong> 해냈는지 나도 설명을 못 했다. 설명을 못 하니 뽑아낼 수가 없고, 절차를 못 적으니 흐지부지됐다. 쓰는 사람도 딱히 느끼는 게 없었다.</p>
+<p>그래도 하나는 남았다. 설정은 사용자별, 디렉토리별, 용도별로 쪼개야 한다는 것. 나중에 kcal에 카탈로그 기능을 꼭 넣겠다고 마음먹은 게 이때다.</p>
+<h2>ctxmeter (2026년 9~11월) — 재고 싶었는데 잴 수가 없었다</h2>
+<p>시간이 좀 지나 9월 말에 만든 게 <a href="https://github.com/HaeDalWang/ctxmeter">ctxmeter</a>다. 이번엔 측정에 꽂혔다. 스킬 하나, 컨텍스트 룰 하나, MCP 하나가 진짜 얼마나 먹는지 전부 보면서 가고 싶었다.</p>
+<p>근데 알다시피 한도는 프로바이더마다 크레딧으로 계산된다. 토큰이랑 크레딧이 같지 않고, 매번 다르고, 퍼센트마다 또 다르다. MCP는 더하다. 에이전트가 그걸 얼마나 쓸지 어떻게 알아? 계산은커녕 머릿속에서 구현이 안 됐다. 설명도 제대로 못 하고 Claude Code한테 "해 줘, 해 줘, 으아아 모르겠어"만 했다.</p>
+<p>게다가 처음엔 CLI로 만들었더니 눈에 안 띄었다. 급하게 UI를 붙이다 보니 중심이 또 사라졌다. 내가 보고 싶었던 게 뭐였는지, 그냥 반짝이는 UI가 갖고 싶었던 건지. 또 흐지부지됐다. 지금은 아카이브해 뒀다.</p>
+<h2>레벨 0 바이브코더</h2>
+<p>여기까지 정리하면 나는 흔히 말하는 바이브코더 중에서도 plan조차 제대로 못 세우는 쪽이었다. 개발 방법론? 테스트? 컴포넌트? 목표? 아무것도 없이 그냥 기분으로 코딩하는 레벨 0. ㅋㅋㅋ</p>
+<p>그래도 흥미는 있었고, 나는 고집이 있는 편이다. 유튜브, 블로그, 레딧을 막 훔쳐봤다. 와, 남들은 진짜 쩐다. 어떻게 저걸 하루 이틀 만에 만들지?</p>
+<p>근데 막상 들여다보면 거짓말도 있었다. 절대 하루 이틀이 아니었다. 아니면 만든 것만 하루 이틀이었지, 설계와 구현, 그걸 하기 위한 환경까지 분명히 어마어마한 시간이 들어간 작품들이었다.</p>
+<p>그걸 보고 생각했다. 아, 나도 이만큼 하면 되겠구나.</p>
+<h2>kcal — 에이전트를 위한 헬스앱</h2>
+<p>그래서 이번엔 내가 하고 싶은 것부터 적기 시작했다. 막연한 것들을 다시 조합해서 큰 목표를 하나 정했다. <strong>에이전트를 위한 헬스앱.</strong> 완벽한 목표라고는 못 하겠다. 그래도 정하고 나니까 질문이 생겼다.</p>
+<ul><li>그럼 뭐가 적합하지?</li><li>뭘, 어떤 식으로 보여 주지?</li><li>뭐가 필요하고 뭘 못 하지?</li><li>내가 할 수 있는 것과 없는 것, AI가 할 수 있는 것과 없는 것은?</li></ul>
+<p>이걸 전부 검토하면서 시작했다. 템플릿부터 만들고 kcal을 만들었다. 10월 28일에 첫 결정 기록을 썼고, 오늘까지 22개가 쌓였다. 이름 그대로 체성분(설정), 활동량(턴 × 컨텍스트), 칼로리(한도 몇 %p)로 보여 주는 구조다.</p>
+<p>직접 재 보니 내 Mac의 Claude Code는 첫 메시지 전에 37.6K 토큰을 싣고 있었다. 그중 절반쯤은 내가 직접 꾸린 설정에서 나왔다. 이것저것 막 붙이던 Pouch 시절의 나한테 보여 주고 싶은 숫자다.</p>
+<h2>"그거 언제 완성돼요?"</h2>
+<p>무서운 건 따로 있었다. 처음으로 내가 만든 걸 나 말고 옆 동료가 신기해했다.</p>
+<p>"오, 그거 그래서 언제 완성돼요?"</p>
+<p>처음 듣는 말이었는데 겁나게 기분 좋았다. 나름대로 쓸 만한 걸 만들고 있다는 그 기분. 표현하기 힘들다. 그래서 평소보다 훨씬 열심히 했다.</p>
+<h2>숙제: 1주일에 별 1K</h2>
+<p>우리 팀장님은 ISTJ다. 단어 하나하나가 와닿아야 하고 의미가 완벽하게 이어져야 하는 완벽주의자다. 매번 웃으면서 직설적으로 "또 돈 써서 쓰레기 만들고 있어요?" 하시는 분이다. 나는 부정하지 않았다. 나도 본능적으로 알고 있었으니까. ㅋㅋㅋ</p>
+<p>그분이 하필 지난주에 이러셨다.</p>
+<blockquote>"의미 있는 개발을 했다고 말하려면 1K 정도는 받아 봐야죠."<br>"…별이요?"<br>"네. 1주일 드리겠습니다. 알죠?"</blockquote>
+<p>나는 GitHub 별 1천 개가 얼마나 많은지도 몰랐다. 찾아보니 한국 기준으로도 어마어마했다. 게시글 좋아요 같은 게 아니었다. 그냥 만든다고 올 것 같지도 않았다.</p>
+<p>근데 저 말 한마디가 무서운 이유가 있다. 그분은 늘 그렇게 자연스럽게 나한테 "숙제"를 준다. 5년을 같이 일했다. 안다. 거기에 맞는 액션을 해야만 한다.</p>
+<p>Claude한테 물었더니 이랬다. "프로젝트 폴더 중에 kcal이 그나마 가능성 있음. 이걸 고도화해서 내놓자." 고민할 틈도 없어서 바로 실행했다. 그것도 나름 좋았다. 요즘 제일 신경 쓴 프로젝트였고, 만들면서 기분이 좋았으니까.</p>
+<h2>결전까지 3일</h2>
+<p>이제 곧 결전의 시간이다. 3일 후에 숙제 검사를 받으러 가야 한다.</p>
+<p>70점만 받아 보자.</p>
+</main>
+<footer>made with 🦦 · <a href="https://github.com/HaeDalWang/kcal">github.com/HaeDalWang/kcal</a></footer>
+</div>
+</body>
+</html>
+
