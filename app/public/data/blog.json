@@ -1,4 +1,10 @@
 {
-  "posts": [],
-  "fetchedAt": "2026-10-02T00:00:00Z"
+  "posts": [
+    {
+      "title": "AWS APJC PLS GameDay 2026 후기 — 90점 차 2등",
+      "url": "/blog/gameday-2026.html",
+      "publishedAt": "2026-11-27T00:00:00Z"
+    }
+  ],
+  "fetchedAt": "2026-11-27T00:00:00Z"
 }
