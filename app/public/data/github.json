@@ -1,90 +1,90 @@
 {
   "username": "HaeDalWang",
-  "repoCount": 49,
-  "starCount": 2,
+  "repoCount": 54,
+  "starCount": 3,
   "languages": [
     {
-      "name": "HCL",
-      "count": 14
+      "name": "Python",
+      "count": 15
     },
     {
-      "name": "Python",
-      "count": 12
+      "name": "HCL",
+      "count": 13
     },
     {
       "name": "Shell",
-      "count": 6
+      "count": 7
     },
     {
       "name": "JavaScript",
       "count": 3
     },
     {
+      "name": "HTML",
+      "count": 2
+    },
+    {
       "name": "Go",
       "count": 2
     },
     {
-      "name": "TypeScript",
+      "name": "Rust",
       "count": 1
     },
     {
       "name": "Mustache",
       "count": 1
-    },
-    {
-      "name": "Jupyter Notebook",
-      "count": 1
     }
   ],
   "recentRepos": [
     {
-      "name": "k8s-upgrade-skills",
-      "description": "collection of AI-driven automation skills and workflows for seamless Kubernetes cluster version upgrades.",
-      "stars": 1,
-      "language": "Python",
-      "url": "https://github.com/HaeDalWang/k8s-upgrade-skills",
-      "updatedAt": "2026-06-10T00:10:13Z"
-    },
-    {
       "name": "seungdobae",
       "description": "나의 홈페이지",
       "stars": 0,
-      "language": "TypeScript",
+      "language": "HTML",
       "url": "https://github.com/HaeDalWang/seungdobae",
-      "updatedAt": "2026-06-10T00:09:02Z"
+      "updatedAt": "2026-11-27T01:39:19Z"
     },
     {
-      "name": "keycloak-study-playground",
-      "description": "Keycloak을 공부하는겸 시나리오별 설정방법을 Terraform으로 미리 테스트 해논 치트시트",
+      "name": "kcal",
+      "description": "macOS menu bar app for Claude Code, Codex and Kiro: see what your agent loads at startup and how much usage limit is left. Local only.",
+      "stars": 2,
+      "language": "Rust",
+      "url": "https://github.com/HaeDalWang/kcal",
+      "updatedAt": "2026-11-26T06:31:13Z"
+    },
+    {
+      "name": "eks-upgrade-skills",
+      "description": "Agent skills for upgrading Terraform-managed Amazon EKS clusters — phase-gated, with script-enforced checks the agent can't skip.",
       "stars": 0,
       "language": "Python",
-      "url": "https://github.com/HaeDalWang/keycloak-study-playground",
-      "updatedAt": "2026-06-09T00:08:54Z"
+      "url": "https://github.com/HaeDalWang/eks-upgrade-skills",
+      "updatedAt": "2026-11-25T01:38:38Z"
     },
     {
-      "name": "jtbc-env",
-      "description": "",
+      "name": "poc-env",
+      "description": "EKS / Kubernetes PoC collection",
       "stars": 0,
       "language": "HCL",
-      "url": "https://github.com/HaeDalWang/jtbc-env",
-      "updatedAt": "2026-06-01T07:34:47Z"
+      "url": "https://github.com/HaeDalWang/poc-env",
+      "updatedAt": "2026-11-15T05:51:11Z"
     },
     {
-      "name": "KubeScout",
-      "description": "Zero-Config. Ultra-Lightweight. Drift-Aware.  A single binary/container that runs inside your Kubernetes cluster and immediately shows you how your installed Helm charts differ from their latest upstream versions.  No configuration files. No controllers. Just deploy and see the drift.",
+      "name": "seungdo-plugins",
+      "description": "실제 업무/작업/개발 등 전체적으로 자주 사용하거나 검증된 스킬들을 저장하는 레포지토리, 사용 횟수가 독보적일 때만 업로드!!",
       "stars": 0,
-      "language": "Go",
-      "url": "https://github.com/HaeDalWang/KubeScout",
-      "updatedAt": "2026-06-01T06:10:17Z"
+      "language": "Shell",
+      "url": "https://github.com/HaeDalWang/seungdo-plugins",
+      "updatedAt": "2026-11-11T03:32:21Z"
     },
     {
-      "name": "Quant-Agent",
-      "description": "",
+      "name": "tiket-public",
+      "description": "AI 에이전트가 MSP 고객 티켓을 조사하고 답변 초안까지 쓰는 작업 공간 (Claude Code · Kiro · Codex)",
       "stars": 0,
       "language": "Python",
-      "url": "https://github.com/HaeDalWang/Quant-Agent",
-      "updatedAt": "2026-05-29T11:45:18Z"
+      "url": "https://github.com/HaeDalWang/tiket-public",
+      "updatedAt": "2026-10-28T06:01:47Z"
     }
   ],
-  "fetchedAt": "2026-06-10T00:53:57.638Z"
+  "fetchedAt": "2026-11-30T12:39:22.009Z"
 }
