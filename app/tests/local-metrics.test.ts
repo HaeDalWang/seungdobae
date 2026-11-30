@@ -2,6 +2,13 @@ import { describe, expect, test } from "vitest";
 // @ts-expect-error .mjs 스크립트는 타입 선언이 없다
 import { buildYearQueries, countClusters, parseConf, scanIac } from "../scripts/local-metrics.mjs";
 
+// @ts-expect-error Node built-in 타입 선언은 설치하지 않는다
+import { chmodSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+// @ts-expect-error Node built-in 타입 선언은 설치하지 않는다
+import { tmpdir } from "node:os";
+// @ts-expect-error Node built-in 타입 선언은 설치하지 않는다
+import { join } from "node:path";
+
 const cluster = (name: string, server: string) => ({ name, cluster: { server } });
 const ctx = (name: string, clusterName: string) => ({ name, context: { cluster: clusterName } });
 
@@ -56,15 +63,21 @@ describe("scanIac", () => {
     });
   });
 
-  test("디렉토리가 없으면 모두 0이다", () => {
-    expect(scanIac("/no/such/dir/for/iac/test")).toEqual({
-      terraformLines: 0,
-      resources: 0,
-      modules: 0,
-      helmReleases: 0,
-      helm: [],
-      areas: [],
-    });
+  test("루트가 없으면 오류를 던진다", () => {
+    expect(() => scanIac("/no/such/dir/for/iac/test")).toThrow();
+  });
+
+  test("하위 디렉토리를 읽을 수 없으면 부분 집계를 반환하지 않는다", () => {
+    const root = mkdtempSync(join(tmpdir(), "iac-test-"));
+    const child = join(root, "required");
+    mkdirSync(child);
+    chmodSync(child, 0);
+    try {
+      expect(() => scanIac(root)).toThrow();
+    } finally {
+      chmodSync(child, 0o700);
+      rmSync(root, { recursive: true });
+    }
   });
 });
 

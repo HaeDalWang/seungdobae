@@ -80,6 +80,11 @@ export default function App() {
       </div>
       <AppLayout
         headerSelector="#top-nav"
+        ariaLabels={{
+          navigation: t.app.navigation,
+          navigationToggle: t.app.navigationToggle,
+          navigationClose: t.app.navigationClose,
+        }}
         // 개요는 히어로 배너가 콘텐츠 폭 전체를 덮도록 패딩을 ContentLayout(defaultPadding)에 맡긴다.
         disableContentPaddings={isOverview}
         headerVariant={isOverview ? "high-contrast" : "default"}

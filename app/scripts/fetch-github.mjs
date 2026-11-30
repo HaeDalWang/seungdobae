@@ -5,9 +5,15 @@
 // 선택: GH_TOKEN(CI) 또는 GITHUB_TOKEN(로컬) 환경변수가 있으면 rate limit 상향.
 //
 // 실패해도 빌드를 막지 않는다: 기존 github.json을 보존하고 경고만 남긴다.
+import { fileURLToPath } from "node:url";
 import { resolveUsername, writeJson, fetchJson, nowIso } from "./lib.mjs";
 
 const MAX_RECENT_REPOS = 6;
+const RECENT_REPO_ALLOWLIST = new Set([
+  "eks-upgrade-skills", "kcal", "poc-env", "tiket-public", "seungdo-plugins", "seungdobae",
+  "kagent-sre-skills", "KubeScout", "keycloak-study-playground", "eks-terraform-examples",
+  "grafana-dashboards",
+]);
 const PER_PAGE = 100;
 const TOP_LANGUAGES = 8;
 
@@ -54,8 +60,8 @@ function buildLanguageStats(repos) {
     .slice(0, TOP_LANGUAGES);
 }
 
-function buildRecentRepos(repos) {
-  return [...repos]
+export function buildRecentRepos(repos) {
+  return ownRepos(repos).filter((r) => RECENT_REPO_ALLOWLIST.has(r.name))
     .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
     .slice(0, MAX_RECENT_REPOS)
     .map((r) => ({
@@ -94,7 +100,7 @@ async function main() {
   );
 }
 
-main().catch((err) => {
+if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((err) => {
   // 빌드 파이프라인을 막지 않도록 경고만 남기고 기존 데이터를 보존한다.
   console.error("[fetch-github] 수집 실패 (기존 github.json 유지):", err.message);
   process.exit(0);

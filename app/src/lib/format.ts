@@ -16,6 +16,7 @@ export function formatYearMonth(value: string): string {
 /** ISO 8601 → "YYYY.MM.DD". 무효 시 원본 반환. */
 export function formatDate(value: string): string {
   if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value.replace(/-/g, ".");
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   const y = date.getFullYear();

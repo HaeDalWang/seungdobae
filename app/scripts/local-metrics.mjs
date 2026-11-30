@@ -42,7 +42,7 @@ const NEXT_BLOCK = /\n(?:resource|module|data|locals|variable|output|provider)\s
 
 /**
  * root 아래 Terraform 코드 규모를 숫자로만 집계한다. 파일명·리소스명·내용은 남기지 않는다.
- * "정의" 개수다 (환경별로 복제된 코드는 각각 센다). 없는 디렉토리는 0.
+ * "정의" 개수다 (환경별로 복제된 코드는 각각 센다). 읽을 수 없는 디렉토리는 오류로 처리한다.
  * helm/areas는 tech-map으로 정리한 공개 제품·서비스 이름과 개수만 담는다 (모르는 이름은 "기타").
  */
 export function scanIac(root) {
@@ -51,12 +51,7 @@ export function scanIac(root) {
   const areas = new Map();
   const bump = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
   const walk = (dir) => {
-    let entries;
-    try {
-      entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = readdirSync(dir, { withFileTypes: true });
     for (const e of entries) {
       if (e.isDirectory()) {
         if (!IAC_SKIP_DIRS.has(e.name)) walk(join(dir, e.name));
@@ -77,7 +72,12 @@ export function scanIac(root) {
       }
     }
   };
-  walk(root);
+  try {
+    walk(root);
+  } catch (err) {
+    // 경로에는 고객 식별자가 포함될 수 있으므로 오류 코드만 공개한다.
+    throw new Error(`IaC scan failed (${err.code ?? "read error"})`);
+  }
   return { ...total, helm: topWithOther(mergeByProduct(charts), HELM_TOP), areas: topWithOther(areas, AREA_TOP) };
 }
 
@@ -130,7 +130,10 @@ async function main() {
   }
   const yearSum = ticketsByYear.reduce((sum, y) => sum + y.count, 0);
   if (yearSum !== tickets) console.warn(`[경고] 연도별 합계 ${yearSum} ≠ 전체 ${tickets} (경력 시작 연도 이전 티켓이 있나 확인)`);
+  const now = new Date();
+  const measuredAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const next = {
+    measuredAt,
     clusters: countClusters(kube),
     tickets,
     ticketsByYear,

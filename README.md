@@ -12,7 +12,7 @@ AWS 콘솔 스타일의 살아있는 자기표현 사이트. 성장하면 데이
 seungdobae/
 ├── app/                  # 프론트엔드 (Vite + React + TS + Cloudscape)
 │   ├── src/
-│   │   ├── views/        # 6개 뷰 (Overview/Experience/Projects/Certifications/Activity/Contact)
+│   │   ├── views/        # 4개 뷰 (Overview/Experience/Projects/Certifications; /activity·/contact는 리다이렉트)
 │   │   ├── components/   # 위젯 (KpiWidget, DataBoundary)
 │   │   ├── data/         # 타입 · 검증 · 로더 훅
 │   │   ├── lib/          # theme · career · format

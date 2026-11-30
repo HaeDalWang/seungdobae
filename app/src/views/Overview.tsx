@@ -11,7 +11,7 @@ import { useStrings } from "../i18n";
 import { useProfile, useCredly, useCertifications, useProjects } from "../data/hooks";
 import { HERO_BACKGROUND } from "../lib/theme";
 import { calcCareerYears } from "../lib/career";
-import { formatNumber } from "../lib/format";
+import { formatDate, formatNumber } from "../lib/format";
 import KpiWidget from "../components/KpiWidget";
 import ShareDonutChart from "../components/ShareDonutChart";
 import ShareBarChart from "../components/ShareBarChart";
@@ -31,7 +31,10 @@ export default function Overview() {
   const certifications = useCertifications();
   const projects = useProjects();
 
-  const loading = profile.loading || credly.loading;
+  const certLoading = credly.loading || certifications.loading;
+  const certError = credly.error || certifications.error;
+  const measuredAt = profile.data.metrics.measuredAt;
+  const measuredAtCaption = measuredAt ? `${formatDate(measuredAt)} ${t.overview.measuredAtSuffix}` : "";
   const careerYears = calcCareerYears(profile.data.careerStartDate);
   const featured = projects.data.find((p) => p.featured);
   // 자격증 수 = Credly 자동 수집 + 수동(외부 발급) 합산.
@@ -45,21 +48,24 @@ export default function Overview() {
   // KPI 4종: 경력연차 · 누적 티켓 · 지원 클러스터 · 자격증
   // GitHub repo/star는 개발 지표라 헤드라인에서 제외, 운영 성과를 전면에 둔다.
   const kpis = [
-    { value: String(careerYears), label: t.overview.careerYears, unit: t.overview.careerUnit },
+    { value: String(careerYears), label: t.overview.careerYears, unit: t.overview.careerUnit, state: profile },
     {
       value: formatNumber(profile.data.metrics.tickets),
       label: t.overview.ticketCount,
       unit: t.overview.ticketUnit,
+      state: profile,
     },
     {
       value: formatNumber(profile.data.metrics.clusters),
       label: t.overview.clusterCount,
       unit: t.overview.clusterUnit,
+      state: profile,
     },
     {
       value: formatNumber(certCount),
       label: t.overview.certCount,
       unit: t.overview.certUnit,
+      state: { loading: certLoading, error: certError },
     },
   ];
 
@@ -107,36 +113,40 @@ export default function Overview() {
               {profile.data.bio}
             </Box>
           </DataBoundary>
-          <DataBoundary loading={loading} error={null}>
-            <SpaceBetween size="s">
-              <Grid
-                gridDefinition={[
-                  { colspan: { default: 6, xs: 3 } },
-                  { colspan: { default: 6, xs: 3 } },
-                  { colspan: { default: 6, xs: 3 } },
-                  { colspan: { default: 6, xs: 3 } },
-                ]}
-              >
-                {kpis.map((kpi) => (
-                  <KpiWidget key={kpi.label} value={kpi.value} label={kpi.label} unit={kpi.unit} />
-                ))}
-              </Grid>
-              <Box variant="small">{t.overview.summaryDescription}</Box>
-              {ticketsByYear.length > 0 ? (
-                <DetailToggle title={t.overview.ticketsDetail}>
-                  <SpaceBetween size="xxs">
-                    <span>{t.overview.ticketsBasis}</span>
-                    {ticketsByYear.map((y) => (
-                      <span key={y.year}>
-                        {y.year} · {formatNumber(y.count)}
-                        {t.overview.ticketsYearUnit}
-                      </span>
-                    ))}
-                  </SpaceBetween>
-                </DetailToggle>
-              ) : null}
-            </SpaceBetween>
-          </DataBoundary>
+          <SpaceBetween size="s">
+            <Grid
+              gridDefinition={[
+                { colspan: { default: 6, xs: 3 } },
+                { colspan: { default: 6, xs: 3 } },
+                { colspan: { default: 6, xs: 3 } },
+                { colspan: { default: 6, xs: 3 } },
+              ]}
+            >
+              {kpis.map((kpi) => (
+                <DataBoundary
+                  key={kpi.label}
+                  loading={kpi.state.loading}
+                  error={kpi.state.error}
+                >
+                  <KpiWidget value={kpi.value} label={kpi.label} unit={kpi.unit} />
+                </DataBoundary>
+              ))}
+            </Grid>
+            <Box variant="small">{t.overview.summaryDescription}{measuredAtCaption ? ` · ${measuredAtCaption}` : ""}</Box>
+            {ticketsByYear.length > 0 ? (
+              <DetailToggle title={t.overview.ticketsDetail}>
+                <SpaceBetween size="xxs">
+                  <span>{t.overview.ticketsBasis}</span>
+                  {ticketsByYear.map((y) => (
+                    <span key={y.year}>
+                      {y.year} · {formatNumber(y.count)}
+                      {t.overview.ticketsYearUnit}
+                    </span>
+                  ))}
+                </SpaceBetween>
+              </DetailToggle>
+            ) : null}
+          </SpaceBetween>
           {contacts.length > 0 ? (
             <SpaceBetween size="m" direction="horizontal">
               {contacts.map((link) => (
@@ -166,62 +176,64 @@ export default function Overview() {
       }
     >
       <SpaceBetween size="l">
-        {featured ? (
-          <Container
-            header={
-              <Header
-                variant="h2"
-                description={featured.tagline}
-                actions={
-                  featured.url ? (
-                    <Link href={featured.url} external variant="primary">
-                      {t.projects.viewRepo}
-                    </Link>
-                  ) : undefined
-                }
-              >
-                {t.overview.featuredWork} · {featured.title}
-              </Header>
-            }
-          >
-            <SpaceBetween size="m">
-              <Box variant="p">{featured.description}</Box>
-              {featured.badges && featured.badges.length > 0 ? (
-                <SpaceBetween size="xs" direction="horizontal">
-                  {featured.badges.map((badge) => (
-                    <Badge key={badge} color="green">
-                      {badge}
-                    </Badge>
-                  ))}
-                </SpaceBetween>
-              ) : null}
-              {featured.results && featured.results.length > 0 ? (
-                <div>
-                  <Box variant="awsui-key-label" margin={{ bottom: "xxs" }}>
-                    {t.overview.results}
-                  </Box>
-                  <ul style={{ margin: 0, paddingInlineStart: "1.1rem" }}>
-                    {featured.results.map((r) => (
-                      <li key={r}>
-                        <Box variant="span">{r}</Box>
-                      </li>
+        <DataBoundary loading={projects.loading} error={projects.error}>
+          {featured ? (
+            <Container
+              header={
+                <Header
+                  variant="h2"
+                  description={featured.tagline}
+                  actions={
+                    featured.url ? (
+                      <Link href={featured.url} external variant="primary">
+                        {t.projects.viewRepo}
+                      </Link>
+                    ) : undefined
+                  }
+                >
+                  {t.overview.featuredWork} · {featured.title}
+                </Header>
+              }
+            >
+              <SpaceBetween size="m">
+                <Box variant="p">{featured.description}</Box>
+                {featured.badges && featured.badges.length > 0 ? (
+                  <SpaceBetween size="xs" direction="horizontal">
+                    {featured.badges.map((badge) => (
+                      <Badge key={badge} color="green">
+                        {badge}
+                      </Badge>
                     ))}
-                  </ul>
-                </div>
-              ) : null}
-              {featured.stack.length > 0 ? (
-                <Box variant="small" color="text-body-secondary">
-                  {featured.stack.join(" · ")}
-                </Box>
-              ) : null}
-            </SpaceBetween>
-          </Container>
-        ) : null}
+                  </SpaceBetween>
+                ) : null}
+                {featured.results && featured.results.length > 0 ? (
+                  <div>
+                    <Box variant="awsui-key-label" margin={{ bottom: "xxs" }}>
+                      {t.overview.results}
+                    </Box>
+                    <ul style={{ margin: 0, paddingInlineStart: "1.1rem" }}>
+                      {featured.results.map((r) => (
+                        <li key={r}>
+                          <Box variant="span">{r}</Box>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {featured.stack.length > 0 ? (
+                  <Box variant="small" color="text-body-secondary">
+                    {featured.stack.join(" · ")}
+                  </Box>
+                ) : null}
+              </SpaceBetween>
+            </Container>
+          ) : null}
+        </DataBoundary>
 
         {iacKpis.length > 0 ? (
           <Container
             header={
-              <Header variant="h2" description={t.overview.iacDescription}>
+              <Header variant="h2" description={`${t.overview.iacDescription}${measuredAtCaption ? ` · ${measuredAtCaption}` : ""}`}>
                 {t.overview.iacTitle}
               </Header>
             }
@@ -242,7 +254,7 @@ export default function Overview() {
         ) : null}
 
         <Grid gridDefinition={[{ colspan: { default: 12, m: 6 } }, { colspan: { default: 12, m: 6 } }]}>
-          {certNames.length > 0 ? (
+          {certNames.length > 0 || certLoading || certError ? (
             <Container
               header={
                 <Header variant="h2" description={t.overview.certListDescription}>
@@ -251,10 +263,12 @@ export default function Overview() {
               }
             >
               <SpaceBetween size="xs" direction="horizontal">
-                {certNames.map((name) => (
-                  <Badge key={name} color="blue">
-                    {name}
-                  </Badge>
+                {[credly, certifications].map((source, index) => (
+                  <DataBoundary key={index} loading={source.loading} error={source.error}>
+                    {(index === 0 ? credly.data.badges : certifications.data).map((badge) => (
+                      <Badge key={badge.name} color="blue">{badge.name}</Badge>
+                    ))}
+                  </DataBoundary>
                 ))}
               </SpaceBetween>
             </Container>

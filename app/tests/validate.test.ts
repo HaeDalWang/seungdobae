@@ -1,13 +1,21 @@
 import { describe, test, expect } from "vitest";
 import {
-  parseProfile,
+  parseProfile as parseRawProfile,
   parseExperience,
   parseProjects,
   parseGithub,
   parseCredly,
   parseBlog,
+  parseCertifications,
 } from "../src/data/validate";
-import { EMPTY_PROFILE, EMPTY_GITHUB, EMPTY_CREDLY, EMPTY_BLOG } from "../src/data/types";
+const profileBase = {
+  name: "배승도", title: "AWS MSP Engineer", bio: "소개", careerStartDate: "2021-01-01",
+  metrics: { tickets: 0, clusters: 0 },
+};
+const parseProfile = (raw: Record<string, unknown>) => parseRawProfile({
+  ...profileBase, ...raw,
+  metrics: { ...profileBase.metrics, ...(raw.metrics as object ?? {}) },
+});
 
 describe("parseProfile", () => {
   test("정상 객체를 그대로 정규화한다", () => {
@@ -29,17 +37,21 @@ describe("parseProfile", () => {
     expect(profile.contact.linkedin).toBeUndefined();
   });
 
-  test("객체가 아니면 빈 프로필로 폴백한다", () => {
-    expect(parseProfile(null)).toEqual(EMPTY_PROFILE);
-    expect(parseProfile("문자열")).toEqual(EMPTY_PROFILE);
-    expect(parseProfile([])).toEqual(EMPTY_PROFILE);
+  test("잘못된 필수 구조는 0으로 바꾸지 않고 오류를 던진다", () => {
+    for (const raw of [null, "bad", [], {}, { ...profileBase, metrics: {} },
+      { ...profileBase, metrics: { tickets: "1", clusters: 2 } },
+      { ...profileBase, careerStartDate: "invalid" }]) {
+      expect(() => parseRawProfile(raw)).toThrow();
+    }
+    expect(parseRawProfile(profileBase).metrics.tickets).toBe(0);
   });
 
-  test("누락 필드는 빈 문자열로 채운다", () => {
-    const profile = parseProfile({ name: "배승도" });
-    expect(profile.name).toBe("배승도");
-    expect(profile.title).toBe("");
-    expect(profile.careerStartDate).toBe("");
+  test("measuredAt은 선택 사항이며 실제 YYYY-MM-DD만 허용한다", () => {
+    expect(parseProfile({}).metrics.measuredAt).toBeUndefined();
+    expect(parseProfile({ metrics: { measuredAt: "2026-11-30" } }).metrics.measuredAt).toBe("2026-11-30");
+    for (const measuredAt of ["2026-02-30", "2026-13-01", "2026-1-1", 123, null]) {
+      expect(() => parseProfile({ metrics: { measuredAt } })).toThrow();
+    }
   });
 });
 
@@ -53,9 +65,10 @@ describe("parseExperience", () => {
     expect(items[0].highlights).toEqual(["a", "b"]);
   });
 
-  test("배열이 아니면 빈 배열을 반환한다", () => {
-    expect(parseExperience(null)).toEqual([]);
-    expect(parseExperience({})).toEqual([]);
+  test("배열이 아니면 오류를 던지고 빈 배열은 허용한다", () => {
+    expect(() => parseExperience(null)).toThrow();
+    expect(() => parseExperience({})).toThrow();
+    expect(parseExperience([])).toEqual([]);
   });
 
   test("company/role 모두 빈 항목은 제외한다", () => {
@@ -124,17 +137,12 @@ describe("parseGithub", () => {
     expect(data.recentRepos[0].name).toBe("repo");
   });
 
-  test("객체가 아니면 빈 GitHub 데이터로 폴백한다", () => {
-    expect(parseGithub(undefined)).toEqual(EMPTY_GITHUB);
+  test("객체가 아니면 오류를 던진다", () => {
+    expect(() => parseGithub(undefined)).toThrow();
   });
 
-  test("name 없는 repo와 잘못된 숫자는 걸러낸다", () => {
-    const data = parseGithub({
-      repoCount: "열개",
-      recentRepos: [{ description: "이름없음" }, { name: "ok", url: "u" }],
-    });
-    expect(data.repoCount).toBe(0);
-    expect(data.recentRepos).toHaveLength(1);
+  test("잘못된 필수 숫자는 오류를 던진다", () => {
+    expect(() => parseGithub({ repoCount: "열개", starCount: 0, languages: [], recentRepos: [] })).toThrow();
   });
 });
 
@@ -153,6 +161,7 @@ describe("parseProfile iac 분포", () => {
     const p = parseProfile({
       metrics: {
         iac: {
+          terraformLines: 0, resources: 0, modules: 0, helmReleases: 0,
           helm: [{ name: "Istio", count: 12 }, { count: 3 }, "bad"],
           areas: [{ name: "IAM", count: 197 }],
         },
@@ -194,11 +203,10 @@ describe("parseProfile ticketsByYear", () => {
 });
 
 describe("parseCredly", () => {
-  test("배지를 정규화하고 name 없는 항목은 제외한다", () => {
+  test("배지를 정규화한다", () => {
     const data = parseCredly({
       badges: [
         { id: "1", name: "SAA", issuer: "AWS", skills: ["AWS"], imageUrl: "i", url: "u", issuedAt: "2023-08-15" },
-        { id: "2", issuer: "노네임" },
       ],
       fetchedAt: "t",
     });
@@ -217,8 +225,8 @@ describe("parseCredly", () => {
     expect(data.badges[1].expiresAt).toBe("");
   });
 
-  test("객체가 아니면 빈 Credly 데이터로 폴백한다", () => {
-    expect(parseCredly("bad")).toEqual(EMPTY_CREDLY);
+  test("객체가 아니면 오류를 던진다", () => {
+    expect(() => parseCredly("bad")).toThrow();
   });
 });
 
@@ -228,7 +236,23 @@ describe("parseBlog", () => {
     expect(data.posts).toHaveLength(1);
   });
 
-  test("객체가 아니면 빈 Blog 데이터로 폴백한다", () => {
-    expect(parseBlog(null)).toEqual(EMPTY_BLOG);
+  test("객체가 아니면 오류를 던진다", () => {
+    expect(() => parseBlog(null)).toThrow();
   });
+});
+
+
+test("자격증 소스는 잘못된 필수 구조와 실제 빈 목록을 구별한다", () => {
+  for (const raw of [{}, { badges: null }, { badges: "bad" }]) {
+    expect(() => parseCredly(raw)).toThrow();
+  }
+  for (const raw of [null, {}, "bad"]) expect(() => parseCertifications(raw)).toThrow();
+  // 이름 없는 배지 하나는 그 항목만 버리고 나머지는 유지한다.
+  expect(parseCredly({ badges: [{}, { name: "A" }] }).badges.map((b) => b.name)).toEqual(["A"]);
+  expect(parseCertifications([{}, { name: "B" }]).map((b) => b.name)).toEqual(["B"]);
+  expect(parseCredly({ badges: [] }).badges).toEqual([]);
+  expect(parseCertifications([])).toEqual([]);
+  expect(() => parseProjects({})).toThrow();
+  expect(parseProjects([])).toEqual([]);
+  expect(() => parseProfile({ metrics: { iac: {} } })).toThrow();
 });

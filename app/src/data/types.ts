@@ -18,6 +18,8 @@ export interface ContactInfo {
 
 /** 사람이 직접 입력하는 운영 성과 지표. 개요 KPI로 노출된다. */
 export interface ProfileMetrics {
+  /** 로컬 지표 집계일 (YYYY-MM-DD). */
+  measuredAt?: string;
   /** 누적 처리한 기술 지원 티켓 수. */
   tickets: number;
   /** 지원(알람·On-Call 대응) 중인 EKS 클러스터 수. */

@@ -1,6 +1,6 @@
 /**
  * 런타임 데이터 검증. public/data/*.json은 외부 입력이므로 신뢰하지 않는다.
- * 형태가 어긋나면 빈 상태 fallback으로 안전하게 떨어진다.
+ * 필수 구조가 어긋나면 오류를 던져 로더가 실패와 빈 데이터를 구분한다.
  *
  * 의존성 없이 가벼운 타입 가드로 구현한다 (KISS).
  */
@@ -19,10 +19,6 @@ import {
   type LectureSession,
   type YearCount,
   type Milestone,
-  EMPTY_PROFILE,
-  EMPTY_GITHUB,
-  EMPTY_CREDLY,
-  EMPTY_BLOG,
 } from "./types";
 
 type Rec = Record<string, unknown>;
@@ -41,6 +37,18 @@ function strArray(v: unknown): string[] {
 }
 function asArray(v: unknown): unknown[] {
   return Array.isArray(v) ? v : [];
+}
+
+function requireCount(value: unknown, field: string): void {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    throw new Error(`Invalid ${field}`);
+  }
+}
+
+function isDateOnly(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 /* ===== 수동 데이터 ===== */
@@ -74,7 +82,21 @@ function parseYearCounts(raw: unknown): YearCount[] {
 }
 
 export function parseProfile(raw: unknown): Profile {
-  if (!isObject(raw)) return EMPTY_PROFILE;
+  if (!isObject(raw) || !isObject(raw.metrics)) throw new Error("Invalid profile.metrics");
+  for (const key of ["name", "title", "bio"]) {
+    if (typeof raw[key] !== "string") throw new Error(`Invalid profile.${key}`);
+  }
+  if (!isDateOnly(raw.careerStartDate)) throw new Error("Invalid profile.careerStartDate");
+  for (const key of ["tickets", "clusters"]) requireCount(raw.metrics[key], `metrics.${key}`);
+  if (raw.metrics.iac !== undefined) {
+    if (!isObject(raw.metrics.iac)) throw new Error("Invalid metrics.iac");
+    for (const key of ["terraformLines", "resources", "modules", "helmReleases"]) {
+      requireCount(raw.metrics.iac[key], `metrics.iac.${key}`);
+    }
+  }
+  if (raw.metrics.measuredAt !== undefined && !isDateOnly(raw.metrics.measuredAt)) {
+    throw new Error("Invalid metrics.measuredAt");
+  }
   const contact = isObject(raw.contact) ? raw.contact : {};
   const metrics = isObject(raw.metrics) ? raw.metrics : {};
   return {
@@ -83,6 +105,7 @@ export function parseProfile(raw: unknown): Profile {
     bio: str(raw.bio),
     careerStartDate: str(raw.careerStartDate),
     metrics: {
+      measuredAt: typeof metrics.measuredAt === "string" ? metrics.measuredAt : undefined,
       tickets: num(metrics.tickets),
       clusters: num(metrics.clusters),
       iac: isObject(metrics.iac)
@@ -126,6 +149,7 @@ function parseMilestones(raw: unknown): Milestone[] | undefined {
 }
 
 export function parseExperience(raw: unknown): ExperienceItem[] {
+  if (!Array.isArray(raw)) throw new Error("Invalid experience");
   return asArray(raw)
     .filter(isObject)
     .map((item) => ({
@@ -141,6 +165,7 @@ export function parseExperience(raw: unknown): ExperienceItem[] {
 }
 
 export function parseProjects(raw: unknown): ProjectItem[] {
+  if (!Array.isArray(raw)) throw new Error("Invalid projects");
   return asArray(raw)
     .filter(isObject)
     .map((item) => ({
@@ -180,7 +205,11 @@ function parseLanguageStat(raw: unknown): LanguageStat | null {
 }
 
 export function parseGithub(raw: unknown): GithubData {
-  if (!isObject(raw)) return EMPTY_GITHUB;
+  if (!isObject(raw) || !Array.isArray(raw.languages) || !Array.isArray(raw.recentRepos)) {
+    throw new Error("Invalid github");
+  }
+  requireCount(raw.repoCount, "github.repoCount");
+  requireCount(raw.starCount, "github.starCount");
   return {
     username: str(raw.username),
     repoCount: num(raw.repoCount),
@@ -195,6 +224,7 @@ export function parseGithub(raw: unknown): GithubData {
   };
 }
 
+/** 이름 없는 배지 하나 때문에 목록 전체가 사라지지 않도록 그 항목만 버린다. */
 function parseBadge(raw: unknown): CredlyBadge | null {
   if (!isObject(raw)) return null;
   const name = str(raw.name);
@@ -212,11 +242,9 @@ function parseBadge(raw: unknown): CredlyBadge | null {
 }
 
 export function parseCredly(raw: unknown): CredlyData {
-  if (!isObject(raw)) return EMPTY_CREDLY;
+  if (!isObject(raw) || !Array.isArray(raw.badges)) throw new Error("Invalid credly.badges");
   return {
-    badges: asArray(raw.badges)
-      .map(parseBadge)
-      .filter((x): x is CredlyBadge => x !== null),
+    badges: raw.badges.map(parseBadge).filter((x): x is CredlyBadge => x !== null),
     fetchedAt: str(raw.fetchedAt),
   };
 }
@@ -227,9 +255,8 @@ export function parseCredly(raw: unknown): CredlyData {
  * Credly와 동일한 CredlyBadge 형태라 뷰에서 그대로 병합 가능하다.
  */
 export function parseCertifications(raw: unknown): CredlyBadge[] {
-  return asArray(raw)
-    .map(parseBadge)
-    .filter((x): x is CredlyBadge => x !== null);
+  if (!Array.isArray(raw)) throw new Error("Invalid certifications");
+  return raw.map(parseBadge).filter((x): x is CredlyBadge => x !== null);
 }
 
 function parsePost(raw: unknown): BlogPost | null {
@@ -244,7 +271,7 @@ function parsePost(raw: unknown): BlogPost | null {
 }
 
 export function parseBlog(raw: unknown): BlogData {
-  if (!isObject(raw)) return EMPTY_BLOG;
+  if (!isObject(raw) || !Array.isArray(raw.posts)) throw new Error("Invalid blog.posts");
   return {
     posts: asArray(raw.posts)
       .map(parsePost)
