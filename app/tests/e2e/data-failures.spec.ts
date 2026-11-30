@@ -27,7 +27,7 @@ test("잘못된 profile 구조는 실제 0 KPI로 표시되지 않는다", async
   await page.goto("/overview");
   await expect(page.getByText("데이터를 불러오지 못했습니다.", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("담당 배정 티켓 (Zendesk)", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("지원 EKS 클러스터", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("On-Call EKS 클러스터", { exact: true })).toHaveCount(0);
 });
 
 test("집계일은 KPI 설명과 IaC 설명에만 선택적으로 표시한다", async ({ page }) => {

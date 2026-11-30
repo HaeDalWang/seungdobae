@@ -18,15 +18,34 @@ const ZENDESK_CONF = resolve(homedir(), ".config/saltware/zendesk.conf");
 /** 운영 대상이 아닌 context/서버 (PoC·로컬). 고객 식별자는 넣지 않는다. */
 const EXCLUDE = /poc|kind|minikube|docker-desktop|localhost|127\.0\.0\.1/i;
 
-/** `kubectl config view -o json` 결과에서 운영 클러스터 수(서버 endpoint 중복 제거)를 센다. */
-export function countClusters(kubeConfig) {
+/**
+ * On-Call 대상이 아닌 context 이름 목록 (한 줄에 하나, #은 주석). 고객 식별자가 들어가므로 repo 밖에 둔다.
+ * 파일이 없으면 제외 없이 센다.
+ */
+const ONCALL_EXCLUDE_FILE = resolve(homedir(), ".config/seungdobae/oncall-exclude.txt");
+
+export function parseExcludeList(text) {
+  return new Set(
+    text.split("\n").map((l) => l.trim()).filter((l) => l !== "" && !l.startsWith("#"))
+  );
+}
+
+/**
+ * `kubectl config view -o json` 결과에서 On-Call 대상 클러스터 수(서버 endpoint 중복 제거)를 센다.
+ * excluded에 든 context가 가리키는 서버는 다른 context 이름으로 잡혀도 뺀다.
+ */
+export function countClusters(kubeConfig, excluded = new Set()) {
   const servers = new Map(
     (kubeConfig.clusters ?? []).map((c) => [c.name, c.cluster?.server ?? ""])
   );
+  const serverOf = (ctx) => servers.get(ctx.context?.cluster) ?? "";
+  const excludedServers = new Set(
+    (kubeConfig.contexts ?? []).filter((ctx) => excluded.has(ctx.name)).map(serverOf)
+  );
   const unique = new Set();
   for (const ctx of kubeConfig.contexts ?? []) {
-    const server = servers.get(ctx.context?.cluster) ?? "";
-    if (server === "" || EXCLUDE.test(ctx.name) || EXCLUDE.test(server)) continue;
+    const server = serverOf(ctx);
+    if (server === "" || excludedServers.has(server) || EXCLUDE.test(ctx.name) || EXCLUDE.test(server)) continue;
     unique.add(server);
   }
   return unique.size;
@@ -119,6 +138,15 @@ async function createZendeskCounter() {
   };
 }
 
+async function readExcludeList() {
+  try {
+    return parseExcludeList(await readFile(ONCALL_EXCLUDE_FILE, "utf8"));
+  } catch (err) {
+    if (err.code === "ENOENT") return new Set();
+    throw err;
+  }
+}
+
 async function main() {
   const shouldWrite = process.argv.includes("--write");
   const kube = JSON.parse(execFileSync("kubectl", ["config", "view", "-o", "json"]));
@@ -134,7 +162,7 @@ async function main() {
   const measuredAt = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const next = {
     measuredAt,
-    clusters: countClusters(kube),
+    clusters: countClusters(kube, await readExcludeList()),
     tickets,
     ticketsByYear,
     iac: scanIac(IAC_ROOT),

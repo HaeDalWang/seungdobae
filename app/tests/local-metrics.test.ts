@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 // @ts-expect-error .mjs 스크립트는 타입 선언이 없다
-import { buildYearQueries, countClusters, parseConf, scanIac } from "../scripts/local-metrics.mjs";
+import { buildYearQueries, countClusters, parseConf, parseExcludeList, scanIac } from "../scripts/local-metrics.mjs";
 
 // @ts-expect-error Node built-in 타입 선언은 설치하지 않는다
 import { chmodSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
@@ -13,6 +13,15 @@ const cluster = (name: string, server: string) => ({ name, cluster: { server } }
 const ctx = (name: string, clusterName: string) => ({ name, context: { cluster: clusterName } });
 
 describe("countClusters", () => {
+  test("제외 목록의 context가 가리키는 서버는 다른 이름의 context로도 세지 않는다", () => {
+    const kube = {
+      clusters: [cluster("a", "https://a.eks.amazonaws.com"), cluster("b", "https://b.eks.amazonaws.com")],
+      contexts: [ctx("a-ctx", "a"), ctx("a-alias", "a"), ctx("b-ctx", "b")],
+    };
+    expect(countClusters(kube, parseExcludeList("# 주석\n a-alias \n\n"))).toBe(1);
+    expect(countClusters(kube)).toBe(2);
+  });
+
   test("같은 서버를 가리키는 context는 한 번만 센다", () => {
     const kube = {
       clusters: [cluster("a", "https://a.eks.amazonaws.com")],

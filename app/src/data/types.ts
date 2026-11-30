@@ -22,7 +22,7 @@ export interface ProfileMetrics {
   measuredAt?: string;
   /** 누적 처리한 기술 지원 티켓 수. */
   tickets: number;
-  /** 지원(알람·On-Call 대응) 중인 EKS 클러스터 수. */
+  /** 24/7 On-Call(알람 기반 대응) 대상 EKS 클러스터 수 (대리 운영 포함). */
   clusters: number;
   /** 고객 환경 IaC 규모(로컬 집계). 없으면 표시하지 않는다. */
   iac?: IacMetrics;

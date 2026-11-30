@@ -5,7 +5,7 @@
   "careerStartDate": "2022-01-10",
   "metrics": {
     "tickets": 887,
-    "clusters": 15,
+    "clusters": 12,
     "iac": {
       "terraformLines": 63332,
       "resources": 2142,
