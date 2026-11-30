@@ -62,14 +62,6 @@
       "updatedAt": "2026-11-25T01:38:38Z"
     },
     {
-      "name": "poc-env",
-      "description": "EKS / Kubernetes PoC collection",
-      "stars": 0,
-      "language": "HCL",
-      "url": "https://github.com/HaeDalWang/poc-env",
-      "updatedAt": "2026-11-15T05:51:11Z"
-    },
-    {
       "name": "seungdo-plugins",
       "description": "실제 업무/작업/개발 등 전체적으로 자주 사용하거나 검증된 스킬들을 저장하는 레포지토리, 사용 횟수가 독보적일 때만 업로드!!",
       "stars": 0,
@@ -84,7 +76,15 @@
       "language": "Python",
       "url": "https://github.com/HaeDalWang/tiket-public",
       "updatedAt": "2026-10-28T06:01:47Z"
+    },
+    {
+      "name": "kagent-sre-skills",
+      "description": "SRE troubleshooting skills for kagent agents — evidence discipline for hard Kubernetes/EKS incidents",
+      "stars": 0,
+      "language": null,
+      "url": "https://github.com/HaeDalWang/kagent-sre-skills",
+      "updatedAt": "2026-09-15T08:44:10Z"
     }
   ],
-  "fetchedAt": "2026-11-30T12:39:22.009Z"
+  "fetchedAt": "2026-11-30T12:43:28.426Z"
 }

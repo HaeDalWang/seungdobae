@@ -10,7 +10,7 @@ import { resolveUsername, writeJson, fetchJson, nowIso } from "./lib.mjs";
 
 const MAX_RECENT_REPOS = 6;
 const RECENT_REPO_ALLOWLIST = new Set([
-  "eks-upgrade-skills", "kcal", "poc-env", "tiket-public", "seungdo-plugins", "seungdobae",
+  "eks-upgrade-skills", "kcal", "tiket-public", "seungdo-plugins", "seungdobae",
   "kagent-sre-skills", "KubeScout", "keycloak-study-playground", "eks-terraform-examples",
   "grafana-dashboards",
 ]);

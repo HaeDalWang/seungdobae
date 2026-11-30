@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { buildRecentRepos } from "../scripts/fetch-github.mjs";
 
 test("recentRepos는 허용된 원본 공개 저장소만 최신순으로 최대 6개 보여준다", () => {
-  const names = ["eks-upgrade-skills", "kcal", "poc-env", "tiket-public", "seungdo-plugins", "seungdobae", "KubeScout"];
+  const names = ["eks-upgrade-skills", "kcal", "keycloak-study-playground", "tiket-public", "seungdo-plugins", "seungdobae", "KubeScout"];
   const repos = names.map((name, i) => ({
     name, updated_at: `2026-11-${String(i + 1).padStart(2, "0")}T00:00:00Z`,
     html_url: `https://github.com/example/${name}`,
